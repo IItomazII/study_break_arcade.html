@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Break Arcade</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2742;--text:#eef3ff;--muted:#a8b4ce;--accent:#7c9cff;--line:#293653}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2850 0,#0b1020 48%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:28px 20px 18px;max-width:1100px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-weight:850;font-size:1.45rem;letter-spacing:.2px}.logo span{color:var(--accent)}
+.tag{color:var(--muted);font-size:.9rem}
+main{max-width:1100px;margin:auto;padding:8px 20px 60px}
+.hero{background:linear-gradient(120deg,#1c2a4c,#17213a);border:1px solid var(--line);border-radius:22px;padding:28px;margin:12px 0 24px}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.08;margin:0 0 10px}.hero p{color:var(--muted);margin:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input{flex:1;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);font:inherit}
+input:focus,button:focus{outline:2px solid var(--accent);outline-offset:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font:inherit;cursor:pointer}
+button.active,button:hover{background:var(--accent);border-color:var(--accent);color:#081127}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
+.section-title h2{font-size:1.15rem;margin:0}.count{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#607cc4}
+.thumb{height:125px;display:grid;place-items:center;font-size:3.4rem;background:linear-gradient(135deg,#263d70,#27304c)}
+.cardbody{padding:15px}.card h3{margin:0 0 4px;font-size:1.05rem}.card p{margin:0 0 13px;color:var(--muted);font-size:.9rem}
+.card button{width:100%}
+.game-panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:24px}
+.game-panel.show{display:block}.game-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.game-head h2{margin:0;font-size:1.2rem}.game-area{margin-top:15px;min-height:190px;background:#0d1528;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.game-area p{color:var(--muted)}.big{font-size:2rem;font-weight:800;margin:12px}
+.tiles{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.tile{width:58px;height:58px;font-size:1.35rem}.target{font-size:2.2rem}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 28px;color:var(--muted);font-size:.85rem}
+@media(max-width:520px){header{padding-top:20px}.hero{padding:22px}.thumb{height:105px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">STUDY BREAK <span>ARCADE</span></div><div class="tag">Small games • quick breaks</div></div></header>
+<main>
+<section class="hero"><h1>Take a little<br>brain break.</h1><p>Pick a game, play a round, then get back to it.</p></section>
+<div class="controls"><input id="search" type="search" placeholder="Search games..." aria-label="Search games"><div class="filters" id="filters">
+<button class="active" data-filter="All">All</button><button data-filter="Arcade">Arcade</button><button data-filter="Puzzle">Puzzle</button><button data-filter="Sports">Sports</button>
+</div></div>
+<div class="section-title"><h2>Games</h2><span class="count" id="count"></span></div>
+<div class="grid" id="grid">
+<article class="card" data-name="Number Sprint" data-category="Puzzle"><div class="thumb">🔢</div><div class="cardbody"><h3>Number Sprint</h3><p>Test your quick mental math.</p><button onclick="openGame('math')">Play game</button></div></article>
+<article class="card" data-name="Memory Match" data-category="Puzzle"><div class="thumb">🧠</div><div class="cardbody"><h3>Memory Match</h3><p>Find all matching pairs.</p><button onclick="openGame('memory')">Play game</button></div></article>
+<article class="card" data-name="Reaction Tap" data-category="Arcade"><div class="thumb">⚡</div><div class="cardbody"><h3>Reaction Tap</h3><p>Wait for green, then tap fast.</p><button onclick="openGame('reaction')">Play game</button></div></article>
+<article class="card" data-name="Keepy Uppy" data-category="Sports"><div class="thumb">⚽</div><div class="cardbody"><h3>Keepy Uppy</h3><p>Keep the ball in the air with taps.</p><button onclick="openGame('ball')">Play game</button></div></article>
+</div>
+<section class="game-panel" id="panel"><div class="game-head"><h2 id="gameTitle">Game</h2><button onclick="closeGame()">Close game ✕</button></div><div class="game-area" id="gameArea"></div></section>
+</main>
+<footer>Made for quick, school-friendly breaks. Follow your school's device and internet-use rules.</footer>
+<script>
+const search=document.getElementById('search'), cards=[...document.querySelectorAll('.card')], filters=[...document.querySelectorAll('[data-filter]')];
+let active='All';
+function filterCards(){let q=search.value.toLowerCase(),shown=0;cards.forEach(c=>{let ok=(active==='All'||c.dataset.category===active)&&c.dataset.name.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)shown++});document.getElementById('count').textContent=shown+' games'}
+search.addEventListener('input',filterCards);filters.forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;filters.forEach(x=>x.classList.toggle('active',x===b));filterCards()}));filterCards();
+const panel=document.getElementById('panel'),area=document.getElementById('gameArea'),title=document.getElementById('gameTitle');
+function openGame(type){panel.classList.add('show');panel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(type==='math') startMath(); if(type==='memory') startMemory(); if(type==='reaction') startReaction(); if(type==='ball') startBall();}
+function closeGame(){panel.classList.remove('show');area.innerHTML='';}
+function startMath(){title.textContent='Number Sprint';let a=Math.floor(Math.random()*20)+5,b=Math.floor(Math.random()*20)+5,ans=a+b;area.innerHTML=`<p>Solve this one:</p><div class="big">${a} + ${b} = ?</div><input id="answer" type="number" placeholder="Your answer" style="max-width:180px"><button id="check">Check</button><p id="feedback" aria-live="polite"></p>`;document.getElementById('check').onclick=()=>{let v=Number(document.getElementById('answer').value);document.getElementById('feedback').textContent=v===ans?'Correct! Nice work.':'Not quite — try again.'};}
+function startMemory(){title.textContent='Memory Match';let vals=['🍋','🍓','🐸','🚀','🍋','🍓','🐸','🚀'].sort(()=>Math.random()-.5),first=null,lock=false,matches=0;area.innerHTML='<p>Flip two tiles at a time and find every pair.</p><div class="tiles" id="tiles"></div><p id="memScore">Pairs found: 0 / 4</p>';let wrap=document.getElementById('tiles');vals.forEach(v=>{let btn=document.createElement('button');btn.className='tile';btn.textContent='❔';btn.dataset.value=v;btn.onclick=()=>{if(lock||btn.classList.contains('done')||btn===first)return;btn.textContent=v;if(!first){first=btn;return}if(first.dataset.value===v){first.classList.add('done');btn.classList.add('done');first=null;matches++;document.getElementById('memScore').textContent=`Pairs found: ${matches} / 4`;if(matches===4)document.getElementById('memScore').textContent='You found them all! 🎉'}else{lock=true;let old=first;first=null;setTimeout(()=>{old.textContent='❔';btn.textContent='❔';lock=false},700)}};wrap.appendChild(btn)});}
+let reactionTimer=null;
+function startReaction(){title.textContent='Reaction Tap';clearTimeout(reactionTimer);area.innerHTML='<p>Press start, wait for the panel to turn green, then tap it as quickly as you can.</p><button id="startReact">Start</button><div id="reactBox" class="big" style="padding:28px;border-radius:12px;background:#26324c">Ready?</div><p id="reactResult" aria-live="polite"></p>';let box=document.getElementById('reactBox'),start=document.getElementById('startReact'),result=document.getElementById('reactResult'),ready=false,started=0;start.onclick=()=>{ready=false;box.textContent='Wait...';box.style.background='#8b572e';result.textContent='';start.disabled=true;reactionTimer=setTimeout(()=>{ready=true;started=performance.now();box.textContent='TAP NOW!';box.style.background='#167b54'},1200+Math.random()*2500)};box.onclick=()=>{if(!start.disabled)return;if(!ready){clearTimeout(reactionTimer);result.textContent='Too early! Try again.';start.disabled=false;box.textContent='Ready?';box.style.background='#26324c'}else{result.textContent=`Your reaction time: ${Math.round(performance.now()-started)} ms`;start.disabled=false;box.textContent='Nice!';box.style.background='#26324c'}};}
+function startBall(){title.textContent='Keepy Uppy';let score=0;area.innerHTML='<p>Tap the ball button as many times as you can in 10 seconds.</p><div class="target">⚽</div><div class="big" id="ballScore">0</div><button id="kick">Kick!</button><button id="ballStart">Start 10-second round</button><p id="ballTime">Ready?</p>';let kick=document.getElementById('kick'),start=document.getElementById('ballStart'),scoreEl=document.getElementById('ballScore'),timeEl=document.getElementById('ballTime'),running=false;kick.disabled=true;kick.onclick=()=>{if(running){score++;scoreEl.textContent=score}};start.onclick=()=>{score=0;running=true;kick.disabled=false;start.disabled=true;scoreEl.textContent='0';let left=10;timeEl.textContent='10 seconds left';let t=setInterval(()=>{left--;timeEl.textContent=left+' seconds left';if(left<=0){clearInterval(t);running=false;kick.disabled=true;start.disabled=false;timeEl.textContent=`Time! Final score: ${score}`}},1000)};}
+</script>
+</body>
+</html>
